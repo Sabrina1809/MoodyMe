@@ -43,7 +43,7 @@
 </script>
 
 <section class="welcome">
-  <h1 class="logo"><span>Moody</span><span>Me</span></h1>
+  <h1 class="logo" aria-live="polite"><span>Moody</span><span>{c.title.split(" ")[1]}</span></h1>
 
   <div class="picker">
     <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
@@ -64,7 +64,6 @@
   </div>
 
   <div class="choice">
-    <h2>{c.title}</h2>
     <div class="dots">
       {#each CHARACTER_KEYS as key, i}
         <button type="button" class:active={i === index} aria-label={CHARACTERS[key].title} onclick={() => select(i)}></button>
@@ -184,12 +183,6 @@
     justify-items: center;
     gap: 6px;
     margin-top: -6px;
-  }
-  .choice h2 {
-    font-size: 2rem;
-    color: #fff;
-    -webkit-text-stroke: 1.5px var(--ink);
-    text-shadow: 3px 3px 0 var(--ink);
   }
   .dots {
     display: flex;

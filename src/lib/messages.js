@@ -59,20 +59,20 @@ const FLOWER = {
 
 const MONSTER = {
   first: [
-    'Hallo! Ich bin {name} und gerade erst eingezogen. Erzählst du mir, was heute schön war?',
-    '{name} wuschelt sich aufgeregt das Fell zurecht. Ein schöner Gedanke wäre jetzt das perfekte Frühstück!',
-    'Willkommen im Wohnzimmer! {name} wartet gespannt auf deinen allerersten Glücksmoment.',
+    'Hallo! Ich bin {name} und gerade erst im Wald gelandet. Erzählst du mir, was heute schön war?',
+    '{name} flattert aufgeregt mit den Flügeln. Ein schöner Gedanke wäre jetzt das perfekte Frühstück!',
+    'Willkommen am Lagerfeuer! {name} wartet gespannt auf deinen allerersten Glücksmoment.',
   ],
   doneToday: [
     'Mampf, lecker Glück! {name} ist für heute pappsatt. Morgen gern wieder!',
-    'Danke! {name} drückt das ganz fest an das flauschige Herz.',
+    'Danke! {name} wärmt sich daran wie am Lagerfeuer.',
     '{name} brummt zufrieden vor sich hin. Fällt dir noch mehr ein? Ins Tagebuch passt immer was!',
-    'Das Radio dudelt, {name} grinst bis zu den Hörnern. Bis morgen!',
+    'Das Feuer knistert, {name} grinst bis zu den Hörnern. Bis morgen!',
   ],
   awayLong: [
     'Da bist du ja wieder! {days} Tage ohne Glücksmoment, {name} hat dich richtig vermisst. Was ist inzwischen Schönes passiert?',
     '{days} Tage Funkstille … {name} lässt schon die Hörner hängen. Ein schöner Gedanke wirkt jetzt Wunder!',
-    'Willkommen zurück! {name} hat {days} Tage lang sehnsüchtig zur Tür geschaut. Erzähl, was war gut?',
+    'Willkommen zurück! {name} hat {days} Tage lang sehnsüchtig den Waldweg entlang geschaut. Erzähl, was war gut?',
   ],
   awayOne: [
     'Die Glücksenergie ist leer! {name} braucht dringend einen schönen Gedanken.',
@@ -85,13 +85,13 @@ const MONSTER = {
     'Tick, tack! Ein kleiner Glücksmoment, bevor der Balken leer ist?',
   ],
   mood0: [
-    '{name} sitzt im Dunkeln und schnieft. Jeder noch so kleine Lichtblick hilft, auch ein leckerer Kaffee zählt!',
-    'Oh je, {name} heult schon eine Pfütze auf den Teppich. Kannst du mit etwas Schönem trösten?',
-    'Radio aus, Licht aus, Laune aus. Zeit für eine Portion Sonnenschein aus deinem Tag!',
+    '{name} liegt im Nieselregen und schnieft. Jeder noch so kleine Lichtblick hilft, auch ein leckerer Kaffee zählt!',
+    'Oh je, {name} heult schon eine Pfütze in den Waldboden. Kannst du mit etwas Schönem trösten?',
+    'Feuer aus, Flügel schlapp, Laune im Keller. Zeit für eine Portion Sonnenschein aus deinem Tag!',
   ],
   mood1: [
     '{name} lässt die Hörner hängen. Ein schöner Gedanke von dir, und sie richten sich wieder auf!',
-    'Ein paar Regenwolken zu viel vor dem Fenster von {name}. Was war heute gut, und sei es nur ein kleines bisschen?',
+    'Ein paar Regenwolken zu viel über dem Wald von {name}. Was war heute gut, und sei es nur ein kleines bisschen?',
     'Kleiner Tipp: Auch „Die Sonne schien beim Aufwachen“ zählt als Glücksmoment!',
   ],
   mood2: [
@@ -100,14 +100,14 @@ const MONSTER = {
     '{name} wartet schon gespannt auf deinen Glücksmoment des Tages.',
   ],
   mood3: [
-    '{name} wippt schon im Takt mit. Legst du noch einen drauf?',
-    'Die Sonne scheint ins Zimmer, {name} grinst. Und was war bei dir heute schön?',
+    '{name} fliegt schon fröhliche Runden. Legst du noch einen drauf?',
+    'Das Feuer knistert, {name} grinst. Und was war bei dir heute schön?',
     'Läuft bei euch! Erzähl {name}, was dich heute glücklich gemacht hat.',
   ],
   mood4: [
-    'Musik an, Katze tanzt, {name} auch! Und das alles nur wegen dir.',
-    'Disco im Wohnzimmer! Was war heute dein Highlight?',
-    'Partymonster in Höchstform! Halt die Stimmung mit einem schönen Gedanken da oben.',
+    'Feuer an, Glühwürmchen an, {name} hoch oben! Und das alles nur wegen dir.',
+    'Glühwürmchen-Party im Wald! Was war heute dein Highlight?',
+    'Flattermonster in Höchstform! Halt die Stimmung mit einem schönen Gedanken da oben.',
   ],
 };
 
@@ -123,7 +123,7 @@ const FEEDBACK = {
     maxed: ['Notiert! {name} ist schon auf 100, glücklicher geht es kaum.'],
   },
   monster: {
-    reward: ['+1! {name} hüpft vor Freude durchs Zimmer.', '+1! {name} legt eine flauschige Tanzeinlage hin.', '+1! Sogar die Katze schnurrt mit.'],
+    reward: ['+1! {name} dreht vor Freude eine Runde übers Feuer.', '+1! {name} fliegt vor Freude einen Looping.', '+1! Sogar die Glühwürmchen leuchten heller.'],
     noReward: [
       'Ab ins Tagebuch! Den Punkt für heute hat {name} schon, aber Glück kann man nie genug sammeln.',
       'Notiert! Heute gab es schon einen Punkt, trotzdem brummt {name} vor Freude.',

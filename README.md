@@ -1,14 +1,14 @@
 # Moody Me
 
 Ein kleiner Stimmungstracker fürs Smartphone: Jeden Tag ein schöner Gedanke, und der eigene Comic-Charakter wird glücklich.
-Zum Start wählt man per Wischen zwischen **Moody Flower** (Blume im Garten) und **Moody Monster** (Monster im Wohnzimmer).
+Zum Start wählt man per Wischen zwischen **Moody Flower** (Blume im Garten) und **Moody Monster** (fliegendes Monster am Lagerfeuer im Wald).
 
 ## Spielregeln (Kurzfassung)
 
 - Stimmung 0–100, Start bei 50.
 - Positive Nachricht → +1 Stimmung (höchstens einmal pro Kalendertag), Glücksenergie wieder voll.
 - Die Glücksenergie sinkt pro Stunde um 1/24. Ist sie leer, verliert der Charakter 1 Punkt, danach alle 24 Stunden einen weiteren.
-- Bei 0 ist Game Over (Blume verwelkt bzw. Monster zieht ins Monsterland). Beim Neustart wählt man wieder einen Charakter, das Tagebuch bleibt erhalten.
+- Bei 0 ist Game Over (Blume verwelkt bzw. Monster fliegt ins Monsterland). Beim Neustart wählt man wieder einen Charakter, das Tagebuch bleibt erhalten.
 - Alle Daten liegen nur im `localStorage` des Geräts; jedes Gerät hat seinen eigenen Spielstand.
 
 ## Entwicklung
@@ -32,7 +32,7 @@ npm run preview  # Build lokal ansehen
 | `src/lib/game.js` | Reine Spiellogik (Stimmung, Balken, Strafpunkte), getestet in `game.test.js` |
 | `src/lib/store.svelte.js` | App-Zustand + Speichern im `localStorage` |
 | `src/lib/Flower.svelte` | Die komplette Blumenszene als SVG, berechnet aus der Stimmung |
-| `src/lib/Monster.svelte` | Die Monsterszene im Wohnzimmer (Radio, Katze, Licht), ebenfalls aus der Stimmung |
+| `src/lib/Monster.svelte` | Die Monsterszene im Wald (Lagerfeuer, Glühwürmchen, Wetter), ebenfalls aus der Stimmung |
 | `src/lib/Character.svelte` | Zeigt je nach Charakter Blume oder Monster |
 | `src/lib/characters.js` | Texte, die sich zwischen Blume und Monster unterscheiden |
 | `src/lib/looks.js` | Zeichenstile (aktiv: `pop`; `kawaii` und `strip` sind noch vorhanden) |

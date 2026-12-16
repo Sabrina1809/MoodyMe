@@ -32,7 +32,7 @@
     <h2>Was ist Moody Me?</h2>
     <p>
       Dein kleiner Glücksbegleiter! Zum Start wählst du, wer bei dir einzieht: <strong>Moody Flower</strong>, die
-      Comic-Blume im Garten, oder <strong>Moody Monster</strong>, das flauschige Monster im Wohnzimmer. Beide leben
+      Comic-Blume im Garten, oder <strong>Moody Monster</strong>, das kleine fliegende Monster am Lagerfeuer im Wald. Beide leben
       von schönen Gedanken. Jeden Tag, an dem du etwas Positives erzählst, geht es ihnen ein bisschen besser. Ganz
       nebenbei sammelst du so ein Tagebuch voller schöner Momente.
     </p>

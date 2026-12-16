@@ -101,14 +101,16 @@
       <button type="button" class:active={view === tab.id} aria-current={view === tab.id ? 'page' : undefined} onclick={() => go(tab.id)}>
         <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">
           {#if tab.id === 'flower' && game?.character === 'monster'}
-            <g stroke="#161616" stroke-width="2" stroke-linejoin="round">
-              <path d="M6.5 8 Q4 4 5.5 1.5 Q7 5 9 6.5 Z M17.5 8 Q20 4 18.5 1.5 Q17 5 15 6.5 Z" fill="#fff3d6" />
-              <path d="M12 4.5 C18 4.5 20.5 9 20.5 14 C20.5 19.5 17 22 12 22 C7 22 3.5 19.5 3.5 14 C3.5 9 6 4.5 12 4.5 Z" fill="#9b5cff" />
-              <circle cx="9" cy="12" r="2.6" fill="#fff" stroke-width="1.5" />
-              <circle cx="15" cy="12" r="2.6" fill="#fff" stroke-width="1.5" />
-              <path d="M8.5 16.5 Q12 19.5 15.5 16.5" fill="none" stroke-linecap="round" />
+            <g stroke="#161616" stroke-width="1.6" stroke-linejoin="round">
+              <path d="M7 14 Q1 9 0.8 15 Q3 15 4 18 Z M17 14 Q23 9 23.2 15 Q21 15 20 18 Z" fill="#7d1f66" />
+              <path d="M7 6 Q5.5 2 7.5 0.8 Q8 3.5 9.5 4.5 Z M17 6 Q18.5 2 16.5 0.8 Q16 3.5 14.5 4.5 Z" fill="#7d1f66" />
+              <circle cx="12" cy="11" r="8" fill="#ff5fa8" stroke-width="2" />
+              <circle cx="9" cy="10" r="2.8" fill="#fff" />
+              <circle cx="15" cy="10" r="2.8" fill="#fff" />
+              <path d="M9 14.5 Q12 17.5 15 14.5" fill="none" stroke-width="1.8" stroke-linecap="round" />
+              <ellipse cx="12" cy="21" rx="4" ry="2.4" fill="#ff5fa8" />
             </g>
-            <circle cx="9.4" cy="12.3" r="1.1" fill="#161616" /><circle cx="14.6" cy="12.3" r="1.1" fill="#161616" />
+            <circle cx="9.3" cy="10.3" r="1.4" fill="#7b3fd6" /><circle cx="14.7" cy="10.3" r="1.4" fill="#7b3fd6" />
           {:else if tab.id === 'flower'}
             <g stroke="#161616" stroke-width="2" stroke-linejoin="round">
               <path d="M12 13 V22" fill="none" stroke-linecap="round" />
