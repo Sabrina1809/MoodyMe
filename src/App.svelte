@@ -7,6 +7,7 @@
   import GameOver from './components/GameOver.svelte';
   import DebugPanel from './components/DebugPanel.svelte';
   import Gallery from './components/Gallery.svelte';
+  import Legal from './components/Legal.svelte';
   import { app, refresh } from './lib/store.svelte.js';
   import { isGameOver } from './lib/game.js';
   import { plural } from './lib/format.js';
@@ -17,6 +18,7 @@
   const gallery = params.has('galerie');
 
   let view = $state('flower'); // 'flower' | 'diary' | 'guide'
+  let legal = $state(null); // 'impressum' | 'datenschutz' | null
   let toastMsg = $state('');
   let toastTimer;
 
@@ -60,6 +62,12 @@
 
   function go(v) {
     view = v;
+    legal = null;
+    window.scrollTo(0, 0);
+  }
+
+  function openLegal(page) {
+    legal = page;
     window.scrollTo(0, 0);
   }
 
@@ -70,14 +78,16 @@
   ]);
 </script>
 
-<main class:with-nav={game && !dead && !gallery}>
+<main class:with-nav={game && !dead && !gallery && !legal}>
   {#if gallery}
     <Gallery />
+  {:else if legal}
+    <Legal page={legal} onback={() => (legal = null)} onswitch={openLegal} />
   {:else if !game}
     {#if view === 'guide'}
-      <Guide onback={() => go('flower')} />
+      <Guide onback={() => go('flower')} onlegal={openLegal} />
     {:else}
-      <Welcome onguide={() => go('guide')} />
+      <Welcome onguide={() => go('guide')} onlegal={openLegal} />
     {/if}
   {:else if dead}
     {#if view === 'diary'}
@@ -89,13 +99,13 @@
   {:else if view === 'diary'}
     <Diary />
   {:else if view === 'guide'}
-    <Guide />
+    <Guide onlegal={openLegal} />
   {:else}
     <Home {toast} />
   {/if}
 </main>
 
-{#if game && !dead && !gallery}
+{#if game && !dead && !gallery && !legal}
   <nav aria-label="Hauptnavigation">
     {#each tabs as tab}
       <button type="button" class:active={view === tab.id} aria-current={view === tab.id ? 'page' : undefined} onclick={() => go(tab.id)}>

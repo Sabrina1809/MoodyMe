@@ -38,6 +38,8 @@ npm run preview  # Build lokal ansehen
 | `src/lib/looks.js` | Zeichenstile (aktiv: `pop`; `kawaii` und `strip` sind noch vorhanden) |
 | `src/lib/messages.js` | Alle Sprüche über dem Eingabefeld (je Charakter) |
 | `src/components/` | Screens: Start mit Charakterwahl, Hauptscreen, Tagebuch, Anleitung, Game Over |
+| `src/lib/legal.js` | Persönliche Angaben für Impressum und Datenschutz (Platzhalter ersetzen!) |
+| `src/components/Legal.svelte` | Impressum und Datenschutzerklärung |
 | `public/icon.svg` | Quelle für alle App-Icons (werden beim Build erzeugt) |
 
 ## Veröffentlichen (GitHub Pages)

@@ -4,7 +4,7 @@
   import { plant } from '../lib/store.svelte.js';
   import { CHARACTERS, CHARACTER_KEYS } from '../lib/characters.js';
 
-  let { onguide } = $props();
+  let { onguide, onlegal } = $props();
 
   let name = $state('');
   let index = $state(0);
@@ -87,6 +87,11 @@
   </div>
 
   <button class="link" type="button" onclick={onguide}>Wie funktioniert Moody Me?</button>
+  <div class="legal-links">
+    <button type="button" onclick={() => onlegal('impressum')}>Impressum</button>
+    <span aria-hidden="true">·</span>
+    <button type="button" onclick={() => onlegal('datenschutz')}>Datenschutz</button>
+  </div>
 </section>
 
 <style>
@@ -239,5 +244,21 @@
     text-underline-offset: 4px;
     cursor: pointer;
     padding: 6px;
+  }
+  .legal-links {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    font-size: 0.8rem;
+    opacity: 0.75;
+  }
+  .legal-links button {
+    background: none;
+    border: none;
+    padding: 4px;
+    cursor: pointer;
+    font: inherit;
+    text-decoration: underline;
+    text-underline-offset: 3px;
   }
 </style>

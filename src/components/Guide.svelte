@@ -5,7 +5,7 @@
   import { isGameOver } from '../lib/game.js';
   import { characterOf } from '../lib/characters.js';
 
-  let { onback = null } = $props();
+  let { onback = null, onlegal } = $props();
 
   const game = $derived(app.data.game);
   let confirmOpen = $state(false);
@@ -92,6 +92,12 @@
       <button class="btn cyan" type="button" onclick={askRestart}>Neu anfangen</button>
     </article>
   {/if}
+
+  <div class="legal-links">
+    <button type="button" onclick={() => onlegal('impressum')}>Impressum</button>
+    <span aria-hidden="true">·</span>
+    <button type="button" onclick={() => onlegal('datenschutz')}>Datenschutz</button>
+  </div>
 </section>
 
 {#if game}
@@ -154,5 +160,21 @@
   }
   .examples {
     font-style: italic;
+  }
+.legal-links {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    font-size: 0.8rem;
+    opacity: 0.75;
+  }
+  .legal-links button {
+    background: none;
+    border: none;
+    padding: 4px;
+    cursor: pointer;
+    font: inherit;
+    text-decoration: underline;
+    text-underline-offset: 3px;
   }
 </style>
