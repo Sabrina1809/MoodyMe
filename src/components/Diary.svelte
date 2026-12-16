@@ -5,7 +5,7 @@
   import { formatDate, formatTime, plural } from '../lib/format.js';
 
   const entries = $derived(allEntries());
-  const currentName = $derived(app.data.game?.flowerName);
+  const currentName = $derived(app.data.game?.name);
 
   const days = $derived.by(() => {
     const groups = [];
@@ -41,7 +41,7 @@
             <li>
               <div class="meta">
                 <time datetime={new Date(e.at).toISOString()}>{formatTime(e.at)} Uhr</time>
-                {#if e.flowerName !== currentName}<span class="tag">{e.flowerName}</span>{/if}
+                {#if e.name !== currentName}<span class="tag">{e.name}</span>{/if}
                 {#if e.rewarded}<span class="plus" title="Hat einen Stimmungspunkt gebracht">+1</span>{/if}
               </div>
               <p>{e.text}</p>

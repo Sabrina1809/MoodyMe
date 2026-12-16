@@ -1,4 +1,4 @@
-// Spiellogik von Moody Flower – reine Funktionen ohne Browser-Abhängigkeiten.
+// Spiellogik von Moody Me – reine Funktionen ohne Browser-Abhängigkeiten.
 // Alle Funktionen bekommen "now" (Millisekunden) übergeben, damit sie testbar sind
 // und der Zeitreise-Modus funktioniert.
 
@@ -21,10 +21,11 @@ export function dayKey(ms) {
 }
 
 /** Neues Spiel. Der Balken startet voll, damit man 24 h Zeit für die erste Nachricht hat. */
-export function createGame(flowerName, now) {
+export function createGame(name, now, character = 'flower') {
   return {
     version: STATE_VERSION,
-    flowerName: flowerName.trim(),
+    character, // 'flower' oder 'monster'
+    name: name.trim(),
     mood: START_MOOD,
     startedAt: now,
     anchorAt: now, // Zeitpunkt, ab dem der Balken leerläuft (letzte Nachricht oder Spielstart)

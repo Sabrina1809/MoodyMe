@@ -6,11 +6,15 @@
   import Guide from './components/Guide.svelte';
   import GameOver from './components/GameOver.svelte';
   import DebugPanel from './components/DebugPanel.svelte';
+  import Gallery from './components/Gallery.svelte';
   import { app, refresh } from './lib/store.svelte.js';
   import { isGameOver } from './lib/game.js';
   import { plural } from './lib/format.js';
+  import { characterOf } from './lib/characters.js';
 
-  const debug = new URLSearchParams(location.search).has('debug');
+  const params = new URLSearchParams(location.search);
+  const debug = params.has('debug');
+  const gallery = params.has('galerie');
 
   let view = $state('flower'); // 'flower' | 'diary' | 'guide'
   let toastMsg = $state('');
@@ -28,7 +32,7 @@
   function announceLoss(lost) {
     const g = app.data.game;
     if (lost > 0 && g && !isGameOver(g)) {
-      toast(`Während du weg warst, hat ${g.flowerName} ${plural(lost, 'Stimmungspunkt', 'Stimmungspunkte')} verloren.`);
+      toast(`Während du weg warst, hat ${g.name} ${plural(lost, 'Stimmungspunkt', 'Stimmungspunkte')} verloren.`);
     }
   }
 
@@ -43,7 +47,7 @@
     };
   });
 
-  // Nach Neustart oder neuer Blume immer zur Blume zurück
+  // Nach Neustart oder neuem Charakter immer zum Charakter zurück
   let lastStart = app.data.game?.startedAt;
   $effect(() => {
     const start = app.data.game?.startedAt;
@@ -59,15 +63,17 @@
     window.scrollTo(0, 0);
   }
 
-  const tabs = [
-    { id: 'flower', label: 'Blume' },
+  const tabs = $derived([
+    { id: 'flower', label: characterOf(game).noun },
     { id: 'diary', label: 'Tagebuch' },
     { id: 'guide', label: 'Anleitung' },
-  ];
+  ]);
 </script>
 
-<main class:with-nav={game && !dead}>
-  {#if !game}
+<main class:with-nav={game && !dead && !gallery}>
+  {#if gallery}
+    <Gallery />
+  {:else if !game}
     {#if view === 'guide'}
       <Guide onback={() => go('flower')} />
     {:else}
@@ -89,12 +95,21 @@
   {/if}
 </main>
 
-{#if game && !dead}
+{#if game && !dead && !gallery}
   <nav aria-label="Hauptnavigation">
     {#each tabs as tab}
       <button type="button" class:active={view === tab.id} aria-current={view === tab.id ? 'page' : undefined} onclick={() => go(tab.id)}>
         <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">
-          {#if tab.id === 'flower'}
+          {#if tab.id === 'flower' && game?.character === 'monster'}
+            <g stroke="#161616" stroke-width="2" stroke-linejoin="round">
+              <path d="M6.5 8 Q4 4 5.5 1.5 Q7 5 9 6.5 Z M17.5 8 Q20 4 18.5 1.5 Q17 5 15 6.5 Z" fill="#fff3d6" />
+              <path d="M12 4.5 C18 4.5 20.5 9 20.5 14 C20.5 19.5 17 22 12 22 C7 22 3.5 19.5 3.5 14 C3.5 9 6 4.5 12 4.5 Z" fill="#9b5cff" />
+              <circle cx="9" cy="12" r="2.6" fill="#fff" stroke-width="1.5" />
+              <circle cx="15" cy="12" r="2.6" fill="#fff" stroke-width="1.5" />
+              <path d="M8.5 16.5 Q12 19.5 15.5 16.5" fill="none" stroke-linecap="round" />
+            </g>
+            <circle cx="9.4" cy="12.3" r="1.1" fill="#161616" /><circle cx="14.6" cy="12.3" r="1.1" fill="#161616" />
+          {:else if tab.id === 'flower'}
             <g stroke="#161616" stroke-width="2" stroke-linejoin="round">
               <path d="M12 13 V22" fill="none" stroke-linecap="round" />
               {#each [0, 72, 144, 216, 288] as a}

@@ -3,7 +3,7 @@
 // damit der Text nicht bei jedem Neuladen wechselt.
 import { dayKey } from './game.js';
 
-const POOLS = {
+const FLOWER = {
   first: [
     'Hallo! Ich bin {name} und ganz frisch eingepflanzt. Erzählst du mir, was heute schön war?',
     '{name} reckt neugierig die Blätter nach dir. Ein schöner Gedanke wäre jetzt das perfekte Frühstück!',
@@ -57,16 +57,81 @@ const POOLS = {
   ],
 };
 
-const REWARD = [
-  '+1! {name} wächst vor Freude ein Stückchen.',
-  '+1! {name} macht einen kleinen Freudentanz.',
-  '+1! Das ging direkt in die Blüte.',
-];
-const NO_REWARD = [
-  'Ab ins Tagebuch! Den Punkt für heute hat {name} schon, aber Glück kann man nie genug sammeln.',
-  'Notiert! Heute gab es schon einen Punkt, trotzdem freut sich {name} riesig.',
-];
-const MAXED = ['Notiert! {name} ist schon auf 100, glücklicher geht es kaum.'];
+const MONSTER = {
+  first: [
+    'Hallo! Ich bin {name} und gerade erst eingezogen. Erzählst du mir, was heute schön war?',
+    '{name} wuschelt sich aufgeregt das Fell zurecht. Ein schöner Gedanke wäre jetzt das perfekte Frühstück!',
+    'Willkommen im Wohnzimmer! {name} wartet gespannt auf deinen allerersten Glücksmoment.',
+  ],
+  doneToday: [
+    'Mampf, lecker Glück! {name} ist für heute pappsatt. Morgen gern wieder!',
+    'Danke! {name} drückt das ganz fest an das flauschige Herz.',
+    '{name} brummt zufrieden vor sich hin. Fällt dir noch mehr ein? Ins Tagebuch passt immer was!',
+    'Das Radio dudelt, {name} grinst bis zu den Hörnern. Bis morgen!',
+  ],
+  awayLong: [
+    'Da bist du ja wieder! {days} Tage ohne Glücksmoment, {name} hat dich richtig vermisst. Was ist inzwischen Schönes passiert?',
+    '{days} Tage Funkstille … {name} lässt schon die Hörner hängen. Ein schöner Gedanke wirkt jetzt Wunder!',
+    'Willkommen zurück! {name} hat {days} Tage lang sehnsüchtig zur Tür geschaut. Erzähl, was war gut?',
+  ],
+  awayOne: [
+    'Die Glücksenergie ist leer! {name} braucht dringend einen schönen Gedanken.',
+    'Huch, ein ganzer Tag ohne Glücksmoment. Hast du zwischendurch etwas Schönes erlebt?',
+    '{name} hat einen Punkt verloren und schaut dich mit großen Kulleraugen an. Holst du ihn zurück?',
+  ],
+  barLow: [
+    'Die Energie wird knapp! Noch ein paar Stunden, dann wird {name} ganz schön grummelig.',
+    'Psst … {name} hätte gern bald wieder etwas Schönes zu hören.',
+    'Tick, tack! Ein kleiner Glücksmoment, bevor der Balken leer ist?',
+  ],
+  mood0: [
+    '{name} sitzt im Dunkeln und schnieft. Jeder noch so kleine Lichtblick hilft, auch ein leckerer Kaffee zählt!',
+    'Oh je, {name} heult schon eine Pfütze auf den Teppich. Kannst du mit etwas Schönem trösten?',
+    'Radio aus, Licht aus, Laune aus. Zeit für eine Portion Sonnenschein aus deinem Tag!',
+  ],
+  mood1: [
+    '{name} lässt die Hörner hängen. Ein schöner Gedanke von dir, und sie richten sich wieder auf!',
+    'Ein paar Regenwolken zu viel vor dem Fenster von {name}. Was war heute gut, und sei es nur ein kleines bisschen?',
+    'Kleiner Tipp: Auch „Die Sonne schien beim Aufwachen“ zählt als Glücksmoment!',
+  ],
+  mood2: [
+    '{name} ist ganz zufrieden. Mit einem schönen Gedanken wird es noch besser!',
+    'Alles im grünen Bereich! Was hat dich heute gefreut?',
+    '{name} wartet schon gespannt auf deinen Glücksmoment des Tages.',
+  ],
+  mood3: [
+    '{name} wippt schon im Takt mit. Legst du noch einen drauf?',
+    'Die Sonne scheint ins Zimmer, {name} grinst. Und was war bei dir heute schön?',
+    'Läuft bei euch! Erzähl {name}, was dich heute glücklich gemacht hat.',
+  ],
+  mood4: [
+    'Musik an, Katze tanzt, {name} auch! Und das alles nur wegen dir.',
+    'Disco im Wohnzimmer! Was war heute dein Highlight?',
+    'Partymonster in Höchstform! Halt die Stimmung mit einem schönen Gedanken da oben.',
+  ],
+};
+
+const POOLS = { flower: FLOWER, monster: MONSTER };
+
+const FEEDBACK = {
+  flower: {
+    reward: ['+1! {name} wächst vor Freude ein Stückchen.', '+1! {name} macht einen kleinen Freudentanz.', '+1! Das ging direkt in die Blüte.'],
+    noReward: [
+      'Ab ins Tagebuch! Den Punkt für heute hat {name} schon, aber Glück kann man nie genug sammeln.',
+      'Notiert! Heute gab es schon einen Punkt, trotzdem freut sich {name} riesig.',
+    ],
+    maxed: ['Notiert! {name} ist schon auf 100, glücklicher geht es kaum.'],
+  },
+  monster: {
+    reward: ['+1! {name} hüpft vor Freude durchs Zimmer.', '+1! {name} legt eine flauschige Tanzeinlage hin.', '+1! Sogar die Katze schnurrt mit.'],
+    noReward: [
+      'Ab ins Tagebuch! Den Punkt für heute hat {name} schon, aber Glück kann man nie genug sammeln.',
+      'Notiert! Heute gab es schon einen Punkt, trotzdem brummt {name} vor Freude.',
+    ],
+    maxed: ['Notiert! {name} ist schon auf 100, glücklicher geht es kaum.'],
+  },
+};
+
 
 function hash(str) {
   let h = 0;
@@ -79,7 +144,7 @@ function fill(text, vars) {
 }
 
 /** Wählt den passenden Spruch für die aktuelle Situation. */
-export function pickMessage({ name, mood, fill: bar, daysAway, doneToday, hasEntries, now }) {
+export function pickMessage({ character = 'flower', name, mood, fill: bar, daysAway, doneToday, hasEntries, now }) {
   let key;
   if (daysAway >= 2) key = 'awayLong';
   else if (daysAway === 1) key = 'awayOne';
@@ -88,15 +153,15 @@ export function pickMessage({ name, mood, fill: bar, daysAway, doneToday, hasEnt
   else if (bar <= 0.25) key = 'barLow';
   else key = `mood${Math.min(4, Math.floor(mood / 20))}`;
 
-  const pool = POOLS[key];
-  const text = pool[hash(`${dayKey(now)}-${key}`) % pool.length];
+  const pool = (POOLS[character] ?? FLOWER)[key];
+  const text = pool[hash(`${dayKey(now)}-${character}-${key}`) % pool.length];
   return fill(text, { name, days: daysAway });
 }
 
 /** Rückmeldung direkt nach dem Abschicken. */
-export function feedbackText({ name, rewarded, mood }) {
-  const pool = rewarded ? REWARD : mood >= 100 ? MAXED : NO_REWARD;
+export function feedbackText({ character = 'flower', name, rewarded, mood }) {
+  const f = FEEDBACK[character] ?? FEEDBACK.flower;
+  const pool = rewarded ? f.reward : mood >= 100 ? f.maxed : f.noReward;
   return fill(pool[Math.floor(Math.random() * pool.length)], { name });
 }
 
-export const NAME_IDEAS = ['Gisela', 'Herr Blümchen', 'Sonnenschein', 'Fridolin', 'Lotti', 'Blümhilde', 'Kalle', 'Mona'];

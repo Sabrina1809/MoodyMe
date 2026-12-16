@@ -3,11 +3,16 @@
   import ConfirmDialog from './ConfirmDialog.svelte';
   import { app, restart } from '../lib/store.svelte.js';
   import { isGameOver } from '../lib/game.js';
+  import { characterOf } from '../lib/characters.js';
 
   let { onback = null } = $props();
 
   const game = $derived(app.data.game);
   let confirmOpen = $state(false);
+  // Ohne laufendes Spiel (Aufruf vom Startscreen) neutral formulieren
+  const c = $derived(game ? characterOf(game) : null);
+  const Your = $derived(c ? c.Your : "Dein Charakter");
+  const your = $derived(c ? c.your : "dein Charakter");
 
   function askRestart() {
     if (isGameOver(game)) restart();
@@ -24,22 +29,23 @@
   </header>
 
   <article class="card">
-    <h2>Was ist Moody Flower?</h2>
+    <h2>Was ist Moody Me?</h2>
     <p>
-      Deine eigene kleine Glücksblume! Sie lebt von schönen Gedanken. Jeden Tag, an dem du ihr etwas
-      Positives erzählst, blüht sie ein bisschen mehr auf. Ganz nebenbei sammelst du so ein Tagebuch voller
-      schöner Momente.
+      Dein kleiner Glücksbegleiter! Zum Start wählst du, wer bei dir einzieht: <strong>Moody Flower</strong>, die
+      Comic-Blume im Garten, oder <strong>Moody Monster</strong>, das flauschige Monster im Wohnzimmer. Beide leben
+      von schönen Gedanken. Jeden Tag, an dem du etwas Positives erzählst, geht es ihnen ein bisschen besser. Ganz
+      nebenbei sammelst du so ein Tagebuch voller schöner Momente.
     </p>
   </article>
 
   <article class="card">
     <h2>Die Spielregeln</h2>
     <ul>
-      <li><strong>Stimmung 0–100:</strong> Deine Blume startet bei 50, entspannt und zufrieden.</li>
+      <li><strong>Stimmung 0–100:</strong> {Your} startet bei 50, entspannt und zufrieden.</li>
       <li><strong>+1 pro Tag:</strong> Schreib einen schönen Gedanken auf, und die Stimmung steigt um einen Punkt. Pro Kalendertag gibt es höchstens einen Punkt, aufschreiben kannst du so viel du willst.</li>
       <li><strong>Glücksenergie:</strong> Nach jeder Nachricht ist der Balken voll. Pro Stunde sinkt er um 1/24, nach 24 Stunden ist er leer.</li>
-      <li><strong>Leerer Balken:</strong> Kommt dann keine neue Nachricht, verliert deine Blume einen Punkt, und danach alle 24 Stunden einen weiteren.</li>
-      <li><strong>Bei 0</strong> ist deine Blume verwelkt. Dann kannst du eine neue pflanzen. Dein Tagebuch bleibt erhalten.</li>
+      <li><strong>Leerer Balken:</strong> Kommt dann keine neue Nachricht, verliert {your} einen Punkt, und danach alle 24 Stunden einen weiteren.</li>
+      <li><strong>Bei 0</strong> {c ? c.goneRule : "ist das Spiel vorbei"}. Dann startest du neu und wählst wieder Blume oder Monster. Dein Tagebuch bleibt erhalten.</li>
     </ul>
   </article>
 
@@ -56,7 +62,7 @@
 
   <article class="card">
     <h2>Als App auf den Homescreen</h2>
-    <p>So hast du deine Blume immer griffbereit, und sie ist auf dem iPhone auch vor dem automatischen Aufräumen des Browsers geschützt:</p>
+    <p>So hast du Moody Me immer griffbereit, und dein Spielstand ist auf dem iPhone auch vor dem automatischen Aufräumen des Browsers geschützt:</p>
     <h3>iPhone & iPad (Safari)</h3>
     <ol>
       <li>Unten auf das <strong>Teilen-Symbol</strong> tippen (Quadrat mit Pfeil nach oben).</li>
@@ -74,16 +80,16 @@
     <h2>Wo sind meine Daten?</h2>
     <p>
       Nur auf diesem Gerät, in diesem Browser. Niemand sonst kann dein Tagebuch lesen. Öffnest du den Link
-      auf einem anderen Gerät, wächst dort eine ganz neue Blume. Löschst du die Browserdaten, ist auch deine
-      Blume weg.
+      auf einem anderen Gerät, beginnt dort ein ganz neues Spiel. Löschst du die Browserdaten, ist auch dein
+      Spielstand weg.
     </p>
   </article>
 
   {#if game}
     <article class="card">
       <h2>Neu anfangen</h2>
-      <p>Du möchtest eine neue Blume pflanzen? Deine bisherigen Einträge bleiben im Tagebuch.</p>
-      <button class="btn cyan" type="button" onclick={askRestart}>Neue Blume pflanzen</button>
+      <p>Du möchtest neu anfangen und wieder zwischen Blume und Monster wählen? Deine bisherigen Einträge bleiben im Tagebuch.</p>
+      <button class="btn cyan" type="button" onclick={askRestart}>Neu anfangen</button>
     </article>
   {/if}
 </section>
@@ -92,9 +98,9 @@
   <ConfirmDialog
     open={confirmOpen}
     title="Wirklich neu anfangen?"
-    text={`${game.flowerName} lebt noch und hat Stimmung ${game.mood}. Wenn du neu anfängst, ist sie weg (dein Tagebuch bleibt).`}
-    confirmLabel="Ja, neu pflanzen"
-    cancelLabel={`${game.flowerName} behalten`}
+    text={`${game.name} ist noch da und hat Stimmung ${game.mood}. Wenn du neu anfängst, ist ${game.name} weg (dein Tagebuch bleibt).`}
+    confirmLabel="Ja, neu anfangen"
+    cancelLabel={`${game.name} behalten`}
     onconfirm={() => {
       confirmOpen = false;
       restart();

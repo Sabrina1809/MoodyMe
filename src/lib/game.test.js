@@ -11,8 +11,13 @@ describe('createGame', () => {
   it('startet bei 50 mit vollem Balken', () => {
     const g = createGame('  Gisela ', T0);
     expect(g.mood).toBe(50);
-    expect(g.flowerName).toBe('Gisela');
+    expect(g.name).toBe('Gisela');
     expect(barFill(g, T0)).toBe(1);
+    expect(g.character).toBe('flower');
+  });
+
+  it('merkt sich den gewählten Charakter', () => {
+    expect(createGame('Kalle', T0, 'monster').character).toBe('monster');
   });
 });
 

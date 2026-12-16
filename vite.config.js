@@ -14,9 +14,9 @@ export default defineConfig(({ command, isPreview }) => ({
       registerType: 'autoUpdate',
       pwaAssets: { config: true },
       manifest: {
-        name: 'Moody Flower',
-        short_name: 'Moody Flower',
-        description: 'Dein täglicher Glücksmoment, deine Blume blüht auf.',
+        name: 'Moody Me',
+        short_name: 'Moody Me',
+        description: 'Dein täglicher Glücksmoment: Mach deine Blume oder dein Monster glücklich.',
         lang: 'de',
         display: 'standalone',
         orientation: 'portrait',

@@ -1,5 +1,5 @@
 // App-Zustand: verbindet die reine Spiellogik (game.js) mit dem localStorage des Geräts.
-// Jedes Gerät/jeder Browser hat damit seine eigene Blume.
+// Jedes Gerät/jeder Browser hat damit seinen eigenen Charakter (Blume oder Monster).
 import { createGame, tick, addEntry } from './game.js';
 
 const KEY = 'moodyflower:v1';
@@ -7,17 +7,34 @@ const KEY = 'moodyflower:v1';
 function load() {
   try {
     const raw = localStorage.getItem(KEY);
-    if (raw) return JSON.parse(raw);
+    if (raw) return migrate(JSON.parse(raw));
   } catch {
     // localStorage nicht verfügbar (z. B. privater Modus) – dann ohne Speichern weiter
   }
   return null;
 }
 
+/** Ältere Spielstände (nur Blume, Feld "flowerName") auf das aktuelle Format bringen. */
+function migrate(data) {
+  const fixName = (o) => {
+    if (o && o.name === undefined && o.flowerName !== undefined) {
+      o.name = o.flowerName;
+      delete o.flowerName;
+    }
+    return o;
+  };
+  if (data.game) {
+    fixName(data.game);
+    data.game.character ??= 'flower';
+  }
+  data.pastEntries = (data.pastEntries ?? []).map(fixName);
+  return data;
+}
+
 export const app = $state({
   data: load() ?? {
-    game: null, // aktuelle Blume (siehe createGame)
-    pastEntries: [], // Tagebuch-Einträge früherer Blumen
+    game: null, // aktueller Charakter (siehe createGame)
+    pastEntries: [], // Tagebuch-Einträge früherer Charaktere
     timeOffset: 0, // nur für den Zeitreise-Testmodus
   },
   now: Date.now(),
@@ -49,10 +66,10 @@ export function refresh() {
   return r.lost;
 }
 
-/** Neue Blume einpflanzen. */
-export function plant(name) {
+/** Neuen Charakter starten ('flower' oder 'monster'). */
+export function plant(name, character = 'flower') {
   app.now = now();
-  app.data.game = createGame(name, app.now);
+  app.data.game = createGame(name, app.now, character);
   persist();
 }
 
@@ -65,21 +82,21 @@ export function submit(text) {
   return r.rewarded;
 }
 
-/** Aktuelle Blume beenden. Die Tagebuch-Einträge bleiben erhalten. */
+/** Aktuellen Charakter beenden. Die Tagebuch-Einträge bleiben erhalten. */
 export function restart() {
   const game = app.data.game;
   if (game) {
-    const old = game.entries.map((e) => ({ ...e, flowerName: game.flowerName }));
+    const old = game.entries.map((e) => ({ ...e, name: game.name }));
     app.data.pastEntries = [...app.data.pastEntries, ...old];
   }
   app.data.game = null;
   persist();
 }
 
-/** Alle Tagebuch-Einträge (frühere + aktuelle Blume), neueste zuerst. */
+/** Alle Tagebuch-Einträge (frühere + aktueller Charakter), neueste zuerst. */
 export function allEntries() {
   const game = app.data.game;
-  const current = game ? game.entries.map((e) => ({ ...e, flowerName: game.flowerName })) : [];
+  const current = game ? game.entries.map((e) => ({ ...e, name: game.name })) : [];
   return [...app.data.pastEntries, ...current].sort((a, b) => b.at - a.at);
 }
 

@@ -1,8 +1,8 @@
 <script>
-  // Hauptscreen: Blume, Glücksenergie, Botschaft und Eingabefeld.
+  // Hauptscreen: Charakter, Glücksenergie, Botschaft und Eingabefeld.
   import { Tween } from 'svelte/motion';
   import { cubicOut } from 'svelte/easing';
-  import Flower from '../lib/Flower.svelte';
+  import Character from '../lib/Character.svelte';
   import StatusBar from './StatusBar.svelte';
   import { app, submit } from '../lib/store.svelte.js';
   import { barFill, msUntilNextLoss, daysAway, canEarnToday, DAY } from '../lib/game.js';
@@ -19,7 +19,8 @@
   const fill = $derived(barFill(game, app.now));
   const message = $derived(
     pickMessage({
-      name: game.flowerName,
+      character: game.character,
+      name: game.name,
       mood: game.mood,
       fill,
       daysAway: daysAway(game, app.now),
@@ -55,8 +56,8 @@
     text = '';
     lastRewarded = rewarded;
     burst += 1;
-    toast(feedbackText({ name: game.flowerName, rewarded, mood: game.mood }));
-    // Tastatur schließen und zur Blume scrollen, damit man ihre Freude sieht
+    toast(feedbackText({ character: game.character, name: game.name, rewarded, mood: game.mood }));
+    // Tastatur schließen und nach oben scrollen, damit man die Freude sieht
     document.activeElement?.blur();
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
@@ -69,7 +70,7 @@
 
 <section class="home">
   <header class="top">
-    <h1>{game.flowerName}</h1>
+    <h1>{game.name}</h1>
     <div class="mood" aria-label={`Stimmung ${game.mood} von 100`}>
       <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
         <path d="M12 21 C4 15 2 11 2 8 A5 5 0 0 1 12 6 A5 5 0 0 1 22 8 C22 11 20 15 12 21Z" fill="#ff4f9a" stroke="#161616" stroke-width="2.2" stroke-linejoin="round" />
@@ -79,7 +80,7 @@
   </header>
 
   <div class="stage">
-    <Flower mood={shown.current} label={`${game.flowerName}, Stimmung ${game.mood} von 100`} />
+    <Character character={game.character} mood={shown.current} label={`${game.name}, Stimmung ${game.mood} von 100`} />
     {#key burst}
       {#if burst > 0}
         <div class="confetti" aria-hidden="true">

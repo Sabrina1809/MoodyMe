@@ -1,51 +1,99 @@
 <script>
-  // Startscreen: Blume benennen und einpflanzen.
-  import Flower from '../lib/Flower.svelte';
+  // Startscreen: Charakter wählen (wischen), benennen und starten.
+  import Character from '../lib/Character.svelte';
   import { plant } from '../lib/store.svelte.js';
-  import { NAME_IDEAS } from '../lib/messages.js';
+  import { CHARACTERS, CHARACTER_KEYS } from '../lib/characters.js';
 
   let { onguide } = $props();
 
   let name = $state('');
-  const ideas = [...NAME_IDEAS].sort(() => Math.random() - 0.5).slice(0, 4);
+  let index = $state(0);
+  let track;
+
+  const c = $derived(CHARACTERS[CHARACTER_KEYS[index]]);
+  const shuffled = Object.fromEntries(
+    CHARACTER_KEYS.map((k) => [k, [...CHARACTERS[k].nameIdeas].sort(() => Math.random() - 0.5).slice(0, 4)])
+  );
+  const ideas = $derived(shuffled[c.key]);
+
+  // Beim Wischen: Karte, die am meisten zu sehen ist, ist ausgewählt
+  const slideWidth = () => track.firstElementChild.offsetWidth;
+
+  function onScroll() {
+    const i = Math.round(track.scrollLeft / slideWidth());
+    if (i !== index && i >= 0 && i < CHARACTER_KEYS.length) {
+      if (CHARACTERS[CHARACTER_KEYS[index]].nameIdeas.includes(name)) name = '';
+      index = i;
+    }
+  }
+
+  function select(i) {
+    track.scrollTo({ left: i * slideWidth(), behavior: 'smooth' });
+  }
+
+  function onKey(e) {
+    if (e.key === 'ArrowRight') select(Math.min(index + 1, CHARACTER_KEYS.length - 1));
+    if (e.key === 'ArrowLeft') select(Math.max(index - 1, 0));
+  }
 
   function start(e) {
     e.preventDefault();
-    if (name.trim()) plant(name);
+    if (name.trim()) plant(name, c.key);
   }
 </script>
 
 <section class="welcome">
-  <h1 class="logo"><span>Moody</span><span>Flower</span></h1>
+  <h1 class="logo"><span>Moody</span><span>Me</span></h1>
 
-  <div class="preview">
-    <Flower mood={76} label="Eine fröhliche Comic-Blume im Garten" />
+  <div class="picker">
+    <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+    <div class="track" bind:this={track} onscroll={onScroll} onkeydown={onKey} tabindex="0"
+      role="listbox" aria-label="Charakter wählen" aria-activedescendant={`pick-${c.key}`}>
+      {#each CHARACTER_KEYS as key, i}
+        <!-- svelte-ignore a11y_click_events_have_key_events -->
+        <div class="slide" class:current={i === index} id={`pick-${key}`} role="option" aria-selected={i === index}
+          onclick={() => i !== index && select(i)}>
+          <div class="preview" class:left={i === 0}>
+            <Character character={key} mood={key === 'monster' ? 88 : 76} label={CHARACTERS[key].previewLabel} />
+          </div>
+        </div>
+      {/each}
+    </div>
+    <button class="arrow prev" type="button" aria-label="Vorheriger Charakter" disabled={index === 0} onclick={() => select(index - 1)}>‹</button>
+    <button class="arrow next" type="button" aria-label="Nächster Charakter" disabled={index === CHARACTER_KEYS.length - 1} onclick={() => select(index + 1)}>›</button>
+  </div>
+
+  <div class="choice">
+    <h2>{c.title}</h2>
+    <div class="dots">
+      {#each CHARACTER_KEYS as key, i}
+        <button type="button" class:active={i === index} aria-label={CHARACTERS[key].title} onclick={() => select(i)}></button>
+      {/each}
+    </div>
+    <p class="hint">Wische, um deinen Charakter zu wählen</p>
   </div>
 
   <div class="card">
-    <p>
-      Schreib jeden Tag einen <strong>schönen Gedanken</strong> auf, und deine Blume blüht auf.
-      Vergisst du sie, lässt sie den Kopf hängen.
-    </p>
+    <p>{c.intro}</p>
     <form onsubmit={start}>
-      <label for="name">Wie soll deine Blume heißen?</label>
-      <input id="name" class="field" maxlength="20" autocomplete="off" placeholder="Name deiner Blume" bind:value={name} />
+      <label for="name">{c.namePrompt}</label>
+      <input id="name" class="field" maxlength="20" autocomplete="off" placeholder={c.placeholder} bind:value={name} />
       <div class="ideas">
         {#each ideas as idea}
           <button type="button" class="chip" onclick={() => (name = idea)}>{idea}</button>
         {/each}
       </div>
-      <button class="btn" type="submit" disabled={!name.trim()}>Einpflanzen!</button>
+      <button class="btn" type="submit" disabled={!name.trim()}>{c.startButton}</button>
     </form>
   </div>
 
-  <button class="link" type="button" onclick={onguide}>Wie funktioniert Moody Flower?</button>
+  <button class="link" type="button" onclick={onguide}>Wie funktioniert Moody Me?</button>
 </section>
 
 <style>
   .welcome {
     display: grid;
-    gap: 20px;
+    gap: 16px;
     padding-top: 8px;
   }
   .logo {
@@ -62,11 +110,109 @@
     color: var(--cyan);
     margin-left: 1.4em;
   }
+
+  .picker {
+    position: relative;
+  }
+  .track {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+    border-radius: 8px;
+  }
+  .track::-webkit-scrollbar {
+    display: none;
+  }
+  .track:focus-visible {
+    outline: 3px dashed var(--ink);
+    outline-offset: 4px;
+  }
+  .track {
+    padding-inline: 16%;
+  }
+  .slide {
+    flex: 0 0 68%;
+    scroll-snap-align: center;
+    padding: 6px 0 14px;
+    scale: 0.82;
+    opacity: 0.7;
+    transition: scale 0.25s, opacity 0.25s;
+  }
+  .slide.current {
+    scale: 1;
+    opacity: 1;
+  }
   .preview {
-    width: min(78%, calc(40dvh * 400 / 520));
+    width: min(92%, calc(38dvh * 400 / 520));
     margin: 0 auto;
+    rotate: -2deg;
+  }
+  .preview.left {
     rotate: 2deg;
   }
+  .arrow {
+    position: absolute;
+    top: 50%;
+    translate: 0 -50%;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: var(--line);
+    background: #fff;
+    box-shadow: 3px 3px 0 var(--ink);
+    font-size: 1.8rem;
+    line-height: 1;
+    padding-bottom: 4px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .arrow:disabled {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .prev {
+    left: 0;
+  }
+  .next {
+    right: 0;
+  }
+
+  .choice {
+    display: grid;
+    justify-items: center;
+    gap: 6px;
+    margin-top: -6px;
+  }
+  .choice h2 {
+    font-size: 2rem;
+    color: #fff;
+    -webkit-text-stroke: 1.5px var(--ink);
+    text-shadow: 3px 3px 0 var(--ink);
+  }
+  .dots {
+    display: flex;
+    gap: 10px;
+  }
+  .dots button {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: 2.5px solid var(--ink);
+    background: #fff;
+    padding: 0;
+    cursor: pointer;
+  }
+  .dots button.active {
+    background: var(--pink);
+  }
+  .hint {
+    margin: 0;
+    font-size: 0.85rem;
+    opacity: 0.75;
+  }
+
   p {
     margin: 0 0 14px;
   }

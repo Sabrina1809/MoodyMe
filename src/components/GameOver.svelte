@@ -1,6 +1,7 @@
 <script>
-  // Game Over: die Blume ist verwelkt.
-  import Flower from '../lib/Flower.svelte';
+  // Game Over: Blume verwelkt bzw. Monster ausgezogen.
+  import Character from '../lib/Character.svelte';
+  import { characterOf } from '../lib/characters.js';
   import { app, restart } from '../lib/store.svelte.js';
   import { daysBetween, plural } from '../lib/format.js';
 
@@ -9,28 +10,29 @@
   const game = $derived(app.data.game);
   const days = $derived(daysBetween(game.startedAt, game.gameOverAt ?? app.now));
   const count = $derived(game.entries.length);
+  const c = $derived(characterOf(game));
 </script>
 
 <section class="gameover">
   <h1>Oh nein!</h1>
 
   <div class="stage">
-    <Flower mood={0} label={`${game.flowerName} ist verwelkt`} />
+    <Character character={c.key} mood={0} label={`${game.name} ${c.gone}`} />
   </div>
 
   <div class="card">
-    <h2>{game.flowerName} ist verwelkt</h2>
+    <h2>{game.name} {c.gone}</h2>
     <p>
-      {game.flowerName} hat {plural(days, 'Tag', 'Tage')} bei dir gelebt
+      {game.name} hat {plural(days, 'Tag', 'Tage')} bei dir gelebt
       {#if count > 0}
         und {plural(count, 'Glücksmoment', 'Glücksmomente')} mit dir gesammelt. Danke für jeden einzelnen davon!
       {:else}
         und leider nie einen schönen Gedanken zu hören bekommen.
       {/if}
     </p>
-    <p>Aber keine Sorge: Im Garten ist Platz für eine neue Blume, und dein Tagebuch bleibt erhalten.</p>
+    <p>{c.consolation}</p>
     <div class="actions">
-      <button class="btn" type="button" onclick={restart}>Neue Blume pflanzen</button>
+      <button class="btn" type="button" onclick={restart}>Neues Spiel starten</button>
       {#if count > 0}
         <button class="btn secondary" type="button" onclick={ondiary}>Tagebuch lesen</button>
       {/if}
