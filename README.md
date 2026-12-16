@@ -34,9 +34,9 @@ npm run preview  # Build lokal ansehen
 | `src/components/` | Screens: Start, Blume, Tagebuch, Anleitung, Game Over |
 | `public/icon.svg` | Quelle für alle App-Icons (werden beim Build erzeugt) |
 
-## Veröffentlichen auf Netlify
+## Veröffentlichen (GitHub Pages)
 
-Die Datei `netlify.toml` enthält bereits alles (Build-Befehl `npm run build`, Ordner `dist`).
+Live unter **https://sabrina1809.github.io/MoodyMe/**
 
-- **Per Git:** Repo zu GitHub pushen → in Netlify „Add new site → Import an existing project“ → Repo wählen → Deploy.
-- **Per Drag & Drop:** `npm run build` ausführen und den Ordner `dist` auf <https://app.netlify.com/drop> ziehen.
+Jeder Push auf `main` startet den Workflow `.github/workflows/deploy.yml`: Tests → Build → Veröffentlichung.
+Den Fortschritt siehst du im Repo unter **Actions**. Der Unterpfad `/MoodyMe/` ist in `vite.config.js` (`base`) eingestellt.

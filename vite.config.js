@@ -3,7 +3,10 @@ import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
 // https://vite.dev/config/
-export default defineConfig({
+export default defineConfig(({ command, isPreview }) => ({
+  // GitHub Pages veröffentlicht unter https://sabrina1809.github.io/MoodyMe/
+  // Build und "npm run preview" nutzen diesen Unterpfad, "npm run dev" läuft weiter unter "/".
+  base: command === 'build' || isPreview ? '/MoodyMe/' : '/',
   plugins: [
     svelte(),
     // Macht die App installierbar ("Zum Home-Bildschirm") und offline nutzbar.
@@ -15,7 +18,6 @@ export default defineConfig({
         short_name: 'Moody Flower',
         description: 'Dein täglicher Glücksmoment, deine Blume blüht auf.',
         lang: 'de',
-        start_url: '/',
         display: 'standalone',
         orientation: 'portrait',
         background_color: '#ffcc00',
@@ -29,4 +31,4 @@ export default defineConfig({
   test: {
     include: ['src/**/*.test.js'],
   },
-});
+}));
