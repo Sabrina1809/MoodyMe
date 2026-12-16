@@ -1,105 +1,202 @@
 <script>
-  // Vorübergehende Prototyp-Seite zum Vergleichen der Stile.
-  // Wird im nächsten Schritt durch die echte App ersetzt.
-  import Flower from './lib/Flower.svelte';
-  import { LOOKS, LOOK_KEYS } from './lib/looks.js';
+  import { onMount } from 'svelte';
+  import Welcome from './components/Welcome.svelte';
+  import Home from './components/Home.svelte';
+  import Diary from './components/Diary.svelte';
+  import Guide from './components/Guide.svelte';
+  import GameOver from './components/GameOver.svelte';
+  import DebugPanel from './components/DebugPanel.svelte';
+  import { app, refresh } from './lib/store.svelte.js';
+  import { isGameOver } from './lib/game.js';
+  import { plural } from './lib/format.js';
 
-  let mood = $state(50);
-  let look = $state('strip');
-  const stages = [0, 25, 50, 75, 100];
+  const debug = new URLSearchParams(location.search).has('debug');
+
+  let view = $state('flower'); // 'flower' | 'diary' | 'guide'
+  let toastMsg = $state('');
+  let toastTimer;
+
+  const game = $derived(app.data.game);
+  const dead = $derived(game ? isGameOver(game) : false);
+
+  function toast(msg) {
+    toastMsg = msg;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => (toastMsg = ''), 4200);
+  }
+
+  function announceLoss(lost) {
+    const g = app.data.game;
+    if (lost > 0 && g && !isGameOver(g)) {
+      toast(`Während du weg warst, hat ${g.flowerName} ${plural(lost, 'Stimmungspunkt', 'Stimmungspunkte')} verloren.`);
+    }
+  }
+
+  onMount(() => {
+    announceLoss(refresh());
+    const timer = setInterval(() => announceLoss(refresh()), 30_000);
+    const onVisible = () => document.visibilityState === 'visible' && announceLoss(refresh());
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange', onVisible);
+    };
+  });
+
+  // Nach Neustart oder neuer Blume immer zur Blume zurück
+  let lastStart = app.data.game?.startedAt;
+  $effect(() => {
+    const start = app.data.game?.startedAt;
+    if (start !== lastStart) {
+      lastStart = start;
+      view = 'flower';
+      window.scrollTo(0, 0);
+    }
+  });
+
+  function go(v) {
+    view = v;
+    window.scrollTo(0, 0);
+  }
+
+  const tabs = [
+    { id: 'flower', label: 'Blume' },
+    { id: 'diary', label: 'Tagebuch' },
+    { id: 'guide', label: 'Anleitung' },
+  ];
 </script>
 
-<main>
-  <h1>Moody Flower – Stilvergleich</h1>
-
-  <section class="big">
-    <div class="chips">
-      {#each LOOK_KEYS as k}
-        <button class:active={look === k} onclick={() => (look = k)}>{LOOKS[k].name}</button>
-      {/each}
-    </div>
-    <Flower {mood} {look} />
-    <label>
-      <span>Stimmung: <strong>{mood}</strong></span>
-      <input type="range" min="0" max="100" bind:value={mood} />
-    </label>
-    <div class="chips">
-      {#each stages as s}
-        <button class:active={mood === s} onclick={() => (mood = s)}>{s}</button>
-      {/each}
-    </div>
-  </section>
-
-  {#each LOOK_KEYS as k}
-    <h2>{LOOKS[k].name}</h2>
-    <section class="grid">
-      {#each stages as s}
-        <figure>
-          <Flower mood={s} look={k} />
-          <figcaption>Stimmung {s}</figcaption>
-        </figure>
-      {/each}
-    </section>
-  {/each}
+<main class:with-nav={game && !dead}>
+  {#if !game}
+    {#if view === 'guide'}
+      <Guide onback={() => go('flower')} />
+    {:else}
+      <Welcome onguide={() => go('guide')} />
+    {/if}
+  {:else if dead}
+    {#if view === 'diary'}
+      <button class="btn secondary back" type="button" onclick={() => go('flower')}>← Zurück</button>
+      <Diary />
+    {:else}
+      <GameOver ondiary={() => go('diary')} />
+    {/if}
+  {:else if view === 'diary'}
+    <Diary />
+  {:else if view === 'guide'}
+    <Guide />
+  {:else}
+    <Home {toast} />
+  {/if}
 </main>
+
+{#if game && !dead}
+  <nav aria-label="Hauptnavigation">
+    {#each tabs as tab}
+      <button type="button" class:active={view === tab.id} aria-current={view === tab.id ? 'page' : undefined} onclick={() => go(tab.id)}>
+        <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">
+          {#if tab.id === 'flower'}
+            <g stroke="#161616" stroke-width="2" stroke-linejoin="round">
+              <path d="M12 13 V22" fill="none" stroke-linecap="round" />
+              {#each [0, 72, 144, 216, 288] as a}
+                <ellipse cx="12" cy="4.6" rx="3" ry="3.8" transform={`rotate(${a} 12 9)`} fill="#ffffff" />
+              {/each}
+              <circle cx="12" cy="9" r="3.2" fill="#ffcc00" />
+            </g>
+          {:else if tab.id === 'diary'}
+            <g stroke="#161616" stroke-width="2" stroke-linejoin="round">
+              <path d="M4 3 H18 A2 2 0 0 1 20 5 V21 H6 A2 2 0 0 1 4 19 Z" fill="#2ec4f0" />
+              <path d="M8 8 H16 M8 12 H14" stroke-linecap="round" />
+              <path d="M12 17.5 C9.5 15.8 9 14.8 9 14 A1.6 1.6 0 0 1 12 13.4 A1.6 1.6 0 0 1 15 14 C15 14.8 14.5 15.8 12 17.5Z" fill="#ff4f9a" stroke-width="1.4" />
+            </g>
+          {:else}
+            <g stroke="#161616" stroke-width="2">
+              <circle cx="12" cy="12" r="9.5" fill="#9b5cff" />
+              <path d="M9.3 9.4 A2.8 2.8 0 1 1 12.8 12.1 C12.2 12.4 12 12.9 12 13.6" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" />
+              <circle cx="12" cy="17" r="1.1" fill="#fff" stroke="none" />
+            </g>
+          {/if}
+        </svg>
+        <span>{tab.label}</span>
+      </button>
+    {/each}
+  </nav>
+{/if}
+
+{#if toastMsg}
+  <div class="toast" role="status">{toastMsg}</div>
+{/if}
+
+{#if debug}
+  <DebugPanel onlost={announceLoss} />
+{/if}
 
 <style>
   main {
-    max-width: 1100px;
+    max-width: 480px;
     margin: 0 auto;
-    padding: 20px 16px 60px;
+    padding: max(16px, env(safe-area-inset-top)) 16px 32px;
   }
-  h1 {
-    font-size: 1.4rem;
-    font-weight: 600;
-    text-align: center;
+  main.with-nav {
+    padding-bottom: calc(96px + env(safe-area-inset-bottom));
   }
-  h2 {
-    font-size: 1.15rem;
-    font-weight: 600;
-    margin: 36px 0 12px;
+  .back {
+    font-size: 1.05rem;
+    padding: 6px 12px;
+    margin-bottom: 16px;
   }
-  .big {
-    max-width: 420px;
-    margin: 0 auto 20px;
-  }
-  label {
+
+  nav {
+    position: fixed;
+    left: 50%;
+    bottom: max(12px, env(safe-area-inset-bottom));
+    translate: -50% 0;
+    width: min(448px, calc(100% - 24px));
     display: grid;
-    gap: 6px;
-    margin-top: 16px;
+    grid-template-columns: repeat(3, 1fr);
+    background: var(--paper);
+    border: var(--line);
+    border-radius: 16px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    z-index: 10;
   }
-  input[type='range'] {
-    width: 100%;
-    accent-color: var(--pink-dark);
-  }
-  .chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    justify-content: center;
-    margin: 12px 0;
-  }
-  .chips button {
-    border: 2.5px solid var(--ink);
-    background: #fff;
-    border-radius: 999px;
-    padding: 4px 14px;
+  nav button {
+    display: grid;
+    justify-items: center;
+    gap: 2px;
+    padding: 8px 4px 6px;
+    background: none;
+    border: none;
+    font-size: 0.8rem;
+    font-weight: 600;
     cursor: pointer;
   }
-  .chips button.active {
-    background: var(--pink);
+  nav button + button {
+    border-left: var(--line);
   }
-  .grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-    gap: 18px;
+  nav button.active {
+    background: var(--yellow-soft);
   }
-  figure {
-    margin: 0;
+  nav button.active svg {
+    scale: 1.15;
   }
-  figcaption {
-    text-align: center;
-    margin-top: 8px;
-    color: var(--ink-soft);
+
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(100px + env(safe-area-inset-bottom));
+    translate: -50% 0;
+    width: min(440px, calc(100% - 32px));
+    background: #fff;
+    border: var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 12px 16px;
+    font-weight: 600;
+    z-index: 40;
+    animation: drop 0.35s cubic-bezier(0.3, 1.4, 0.5, 1);
+  }
+  @keyframes drop {
+    from { translate: -50% 30px; opacity: 0; }
   }
 </style>

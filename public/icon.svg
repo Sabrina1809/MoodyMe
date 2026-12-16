@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- App-Icon: fröhliche Pop-Comic-Blume auf gelbem Grund -->
+  <rect width="512" height="512" fill="#ffcc00"/>
+  <g fill="#ffffff" opacity="0.5">
+    <circle cx="40" cy="40" r="6"/><circle cx="90" cy="40" r="6"/><circle cx="40" cy="90" r="6"/>
+    <circle cx="472" cy="472" r="6"/><circle cx="422" cy="472" r="6"/><circle cx="472" cy="422" r="6"/>
+    <circle cx="472" cy="40" r="6"/><circle cx="40" cy="472" r="6"/>
+  </g>
+  <g transform="translate(256 256)">
+    <g stroke="#161616" stroke-width="12">
+      <ellipse cx="0" cy="-125" rx="44" ry="80" fill="#ffffff"/>
+      <ellipse cx="0" cy="-125" rx="44" ry="80" fill="#ff5fa8" transform="rotate(36)"/>
+      <ellipse cx="0" cy="-125" rx="44" ry="80" fill="#ffffff" transform="rotate(72)"/>
+      <ellipse cx="0" cy="-125" rx="44" ry="80" fill="#ff5fa8" transform="rotate(108)"/>
+      <ellipse cx="0" cy="-125" rx="44" ry="80" fill="#ffffff" transform="rotate(144)"/>
+      <ellipse cx="0" cy="-125" rx="44" ry="80" fill="#ff5fa8" transform="rotate(180)"/>
+      <ellipse cx="0" cy="-125" rx="44" ry="80" fill="#ffffff" transform="rotate(216)"/>
+      <ellipse cx="0" cy="-125" rx="44" ry="80" fill="#ff5fa8" transform="rotate(252)"/>
+      <ellipse cx="0" cy="-125" rx="44" ry="80" fill="#ffffff" transform="rotate(288)"/>
+      <ellipse cx="0" cy="-125" rx="44" ry="80" fill="#ff5fa8" transform="rotate(324)"/>
+      <circle r="84" fill="#ffcc00"/>
+    </g>
+    <path d="M64 -54 A84 84 0 0 1 -54 64 A92 92 0 0 0 64 -54Z" fill="#000" opacity="0.13"/>
+    <g fill="none" stroke="#161616" stroke-width="12" stroke-linecap="round">
+      <path d="M-52 -18 Q-30 -54 -8 -18"/>
+      <path d="M8 -18 Q30 -54 52 -18"/>
+    </g>
+    <path d="M-40 10 Q0 80 40 10 Z" fill="#7a1f24" stroke="#161616" stroke-width="10" stroke-linejoin="round"/>
+    <path d="M-22 36 Q0 58 22 36" fill="#ff5f8a"/>
+  </g>
+</svg>

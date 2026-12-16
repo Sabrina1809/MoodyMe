@@ -1,43 +1,42 @@
-# Svelte + Vite
+# Moody Flower
 
-This template should help get you started developing with Svelte in Vite.
+Ein kleiner Stimmungstracker fürs Smartphone: Jeden Tag ein schöner Gedanke, und die eigene Comic-Blume blüht auf.
 
-## Recommended IDE Setup
+## Spielregeln (Kurzfassung)
 
-[VS Code](https://code.visualstudio.com/) + [Svelte](https://marketplace.visualstudio.com/items?itemName=svelte.svelte-vscode).
+- Stimmung 0–100, Start bei 50.
+- Positive Nachricht → +1 Stimmung (höchstens einmal pro Kalendertag), Glücksenergie wieder voll.
+- Die Glücksenergie sinkt pro Stunde um 1/24. Ist sie leer, verliert die Blume 1 Punkt, danach alle 24 Stunden einen weiteren.
+- Bei 0 ist die Blume verwelkt (Game Over). Das Tagebuch bleibt beim Neustart erhalten.
+- Alle Daten liegen nur im `localStorage` des Geräts; jedes Gerät hat seine eigene Blume.
 
-## Need an official Svelte framework?
+## Entwicklung
 
-Check out [SvelteKit](https://github.com/sveltejs/kit#readme), which is also powered by Vite. Deploy anywhere with its serverless-first approach and adapt to various platforms, with out of the box support for TypeScript, SCSS, and Less, and easily-added support for mdsvex, GraphQL, PostCSS, Tailwind CSS, and more.
-
-## Technical considerations
-
-**Why use this over SvelteKit?**
-
-- It brings its own routing solution which might not be preferable for some users.
-- It is first and foremost a framework that just happens to use Vite under the hood, not a Vite app.
-
-This template contains as little as possible to get started with Vite + Svelte, while taking into account the developer experience with regards to HMR and intellisense. It demonstrates capabilities on par with the other `create-vite` templates and is a good starting point for beginners dipping their toes into a Vite + Svelte project.
-
-Should you later need the extended capabilities and extensibility provided by SvelteKit, the template has been structured similarly to SvelteKit so that it is easy to migrate.
-
-**Why include `.vscode/extensions.json`?**
-
-Other templates indirectly recommend extensions via the README, but this file allows VS Code to prompt the user to install the recommended extension upon opening the project.
-
-**Why enable `checkJs` in the JS template?**
-
-It is likely that most cases of changing variable types in runtime are likely to be accidental, rather than deliberate. This provides advanced typechecking out of the box. Should you like to take advantage of the dynamically-typed nature of JavaScript, it is trivial to change the configuration.
-
-**Why is HMR not preserving my local component state?**
-
-HMR state preservation comes with a number of gotchas! It has been disabled by default in both `svelte-hmr` and `@sveltejs/vite-plugin-svelte` due to its often surprising behavior. You can read the details [here](https://github.com/sveltejs/svelte-hmr/tree/master/packages/svelte-hmr#preservation-of-local-state).
-
-If you have state that's important to retain within a component, consider creating an external store which would not be replaced by HMR.
-
-```js
-// store.js
-// An extremely simple external store
-import { writable } from 'svelte/store'
-export default writable(0)
+```bash
+npm install
+npm run dev      # Entwicklungsserver
+npm test         # Tests der Spiellogik
+npm run build    # Produktions-Build nach dist/ (inkl. PWA & Icons)
+npm run preview  # Build lokal ansehen
 ```
+
+**Zeitreise-Testmodus:** `?debug` an die Adresse hängen (z. B. `http://localhost:5173/?debug`). Rechts erscheint ein „⏱ Test“-Knopf, mit dem man Zeit vorspulen und die Stimmung setzen kann.
+
+## Projektstruktur
+
+| Datei | Inhalt |
+| --- | --- |
+| `src/lib/game.js` | Reine Spiellogik (Stimmung, Balken, Strafpunkte), getestet in `game.test.js` |
+| `src/lib/store.svelte.js` | App-Zustand + Speichern im `localStorage` |
+| `src/lib/Flower.svelte` | Die komplette Blumenszene als SVG, berechnet aus der Stimmung |
+| `src/lib/looks.js` | Zeichenstile (aktiv: `pop`; `kawaii` und `strip` sind noch vorhanden) |
+| `src/lib/messages.js` | Alle Sprüche über dem Eingabefeld |
+| `src/components/` | Screens: Start, Blume, Tagebuch, Anleitung, Game Over |
+| `public/icon.svg` | Quelle für alle App-Icons (werden beim Build erzeugt) |
+
+## Veröffentlichen auf Netlify
+
+Die Datei `netlify.toml` enthält bereits alles (Build-Befehl `npm run build`, Ordner `dist`).
+
+- **Per Git:** Repo zu GitHub pushen → in Netlify „Add new site → Import an existing project“ → Repo wählen → Deploy.
+- **Per Drag & Drop:** `npm run build` ausführen und den Ordner `dist` auf <https://app.netlify.com/drop> ziehen.

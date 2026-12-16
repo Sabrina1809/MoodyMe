@@ -5,7 +5,7 @@
   import { clamp01, lerp, ramp, mix, scale } from './color.js';
   import { LOOKS } from './looks.js';
 
-  let { mood = 50, look = 'kawaii', label = '' } = $props();
+  let { mood = 50, look = 'pop', label = '' } = $props();
   const uid = $props.id(); // eindeutige IDs, falls mehrere Blumen auf einer Seite sind
 
   const L = $derived(LOOKS[look] ?? LOOKS.kawaii);
@@ -125,19 +125,6 @@
   const browUp = $derived(-3 * ramp(m, 50, 100));
 
   // ---------- Comic-Extras ----------
-  const bubbleText = $derived(
-    L.comic !== 'strip'
-      ? ''
-      : m < 12 ? 'Seufz …' : m < 30 ? 'Grmpf.' : m < 45 ? 'Na ja.' : m < 65 ? '' : m < 85 ? 'Läuft!' : 'Herrlich!'
-  );
-  const boomText = $derived(
-    L.comic !== 'pop' ? '' : lightning ? 'KRAWUMM!' : m < 30 ? 'PLITSCH!' : m >= 88 ? 'WOW!' : ''
-  );
-  const burstPoints = Array.from({ length: 18 }, (_, i) => {
-    const a = (i * Math.PI) / 9;
-    const r = i % 2 ? 34 : 48;
-    return `${(Math.cos(a) * r * 1.25).toFixed(1)},${(Math.sin(a) * r).toFixed(1)}`;
-  }).join(' ');
   const glory = $derived(L.comic === 'pop' ? ramp(m, 78, 95) : 0);
   const gloryRays = Array.from({ length: 16 }, (_, i) => {
     const a1 = (i * Math.PI) / 8;
@@ -609,27 +596,6 @@
       </g>
     {/each}
 
-    {#if bubbleText}
-      <!-- Sprechblase (Zeitungs-Comic) -->
-      {@const bx = 78}
-      {@const by = Math.min(hy - 70, 300)}
-      <g class="pop-in">
-        <path d={`M${bx + 22} ${by + 16} L${hx - 55} ${hy - 30} L${bx + 38} ${by + 10} Z`} fill="#fff" stroke={OUT} stroke-width={2.5 * W} stroke-linejoin="round" />
-        <ellipse cx={bx} cy={by} rx="56" ry="24" fill="#fff" stroke={OUT} stroke-width={2.5 * W} />
-        <path d={`M${bx + 18} ${by + 15} L${bx + 40} ${by + 9}`} stroke="#fff" stroke-width="5" />
-        <text x={bx} y={by + 6} class="bubble" fill={INK}>{bubbleText}</text>
-      </g>
-    {/if}
-    {#if boomText}
-      <!-- Lautmalerei (Pop-Comic) -->
-      <g transform={`translate(82 ${lightning || m < 30 ? 235 : 210}) rotate(-10)`}>
-        <g class="pop-in" transform={`scale(${boomText.length > 6 ? 1.45 : 1})`}>
-          <polygon points={burstPoints} fill={m >= 88 ? '#ffe14d' : '#ffffff'} stroke={OUT} stroke-width="3.5" stroke-linejoin="round" />
-          <text y="8" class="boom" fill={m >= 88 ? '#ff2d6f' : '#1f6fff'} stroke={OUT} stroke-width="0.8"
-            style:font-size={boomText.length > 6 ? '15px' : '24px'}>{boomText}</text>
-        </g>
-      </g>
-    {/if}
   </svg>
 </div>
 
@@ -653,24 +619,6 @@
     width: 100%;
     height: 100%;
     display: block;
-  }
-
-  .bubble {
-    font-family: 'Comic Neue', 'Comic Sans MS', cursive;
-    font-weight: 700;
-    font-size: 17px;
-    text-anchor: middle;
-  }
-  .boom {
-    font-family: 'Bangers', 'Impact', sans-serif;
-    letter-spacing: 1px;
-    text-anchor: middle;
-    paint-order: stroke;
-  }
-  .pop-in {
-    transform-box: fill-box;
-    transform-origin: center;
-    animation: pop 2.4s ease-in-out infinite;
   }
 
   .rays {
@@ -731,10 +679,9 @@
     15% { opacity: 1; }
     100% { translate: 0 -70px; opacity: 0; }
   }
-  @keyframes pop { 0%, 100% { scale: 1; } 50% { scale: 1.06; } }
 
   @media (prefers-reduced-motion: reduce) {
-    .rays, .drift, .drop, .sway, .tear, .stream, .flutter, .wing, .sparkle, .heart, .bolt, .pop-in {
+    .rays, .drift, .drop, .sway, .tear, .stream, .flutter, .wing, .sparkle, .heart, .bolt {
       animation: none;
     }
     .heart, .bolt { opacity: 1; }
